@@ -15,8 +15,6 @@ use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
-const IFIRMA = 'https://www.ifirma.pl/iapi/';
-
 it('reproduces the HMAC test vector of the documentation', function (): void {
     expect(hash_hmac('sha1', '222222', (string) hex2bin('111111')))->toBe('cec153ee6350475f117a307111e2bd7d83034925')
         ->and(Signature::hmac('', '', '', '222222', '111111'))->toBe('cec153ee6350475f117a307111e2bd7d83034925');
@@ -99,6 +97,7 @@ it('registers payments, sends to KSeF and reads the limit', function (): void {
 });
 
 it('maps error codes', function (): void {
+    config()->set('ifirma.retry.attempts', 1);
     Http::fake(['*' => Http::sequence()
         ->push(['response' => ['Kod' => 201, 'Informacja' => 'Pole NIP jest niepoprawne']])
         ->push(['response' => ['Kod' => 403, 'Informacja' => 'Nieprawidłowy hash']], 401)
